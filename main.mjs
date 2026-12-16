@@ -47,6 +47,7 @@ for (let c = 0; c < 256; c++) {
 }
 
 function redactEmails(x) {
+  const F = FLAGS;
   const n = x.length;
   let parts = null;
   let last = 0; // end of the previous match; output before it is settled
@@ -57,18 +58,18 @@ function redactEmails(x) {
     // Local part: maximal run of local-part chars ending at the '@',
     // not starting before the previous match ended.
     let a = at;
-    while (a > last && (FLAGS[x.charCodeAt(a - 1)] & 1)) a--;
+    while (a > last && (F[x.charCodeAt(a - 1)] & 1)) a--;
     if (a === at) { pos = at + 1; continue; }
     // Domain run: maximal run of domain chars after the '@'.
     let j = at + 1;
-    while (j < n && (FLAGS[x.charCodeAt(j)] & 2)) j++;
+    while (j < n && (F[x.charCodeAt(j)] & 2)) j++;
     // Rightmost '.' with >= 1 domain char before it and >= 2 letters after.
     let end = -1;
     for (let p = j - 1; p >= at + 2; p--) {
       if (x.charCodeAt(p) === 46 && p + 2 < j &&
-          (FLAGS[x.charCodeAt(p + 1)] & 4) && (FLAGS[x.charCodeAt(p + 2)] & 4)) {
+          (F[x.charCodeAt(p + 1)] & 4) && (F[x.charCodeAt(p + 2)] & 4)) {
         let e = p + 3;
-        while (e < j && (FLAGS[x.charCodeAt(e)] & 4)) e++;
+        while (e < j && (F[x.charCodeAt(e)] & 4)) e++;
         end = e;
         break;
       }
